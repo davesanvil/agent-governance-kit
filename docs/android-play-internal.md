@@ -13,7 +13,7 @@ Example caller snippet (pin to an immutable commit SHA from a tagged release, an
 ```yaml
 jobs:
   android-play:
-    uses: davesanvil/agent-governance-kit/.github/workflows/android-play-internal.yml@<COMMIT_SHA> # v1.1.0
+    uses: davesanvil/agent-governance-kit/.github/workflows/android-play-internal.yml@<COMMIT_SHA> # v2.0.0
     with:
       package_name: com.example.app
       test_task: ":app:testReleaseUnitTest"
