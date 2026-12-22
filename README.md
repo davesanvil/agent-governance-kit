@@ -49,7 +49,7 @@ cd typescript && npm ci --ignore-scripts && npm test
 ## Also here
 
 - **[Android to Google Play](docs/android-play-internal.md):** a reusable workflow that builds a signed bundle and uploads it to a testing track.
-- **[`tools/hygiene_check.py`](tools/hygiene_check.py):** scans tracked files and commit metadata for addresses, emails, home paths and secrets before you publish.
+- **[`tools/hygiene_check.py`](tools/hygiene_check.py):** scans tracked text files and commit metadata for non-documentation IP addresses, personal emails, home paths and secrets. It does not read binary files or older revisions, and it catches mechanical leaks, not meaning, so a person still reads what gets published.
 
 ## Limits
 
