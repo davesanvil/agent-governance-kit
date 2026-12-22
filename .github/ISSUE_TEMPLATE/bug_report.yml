@@ -1,0 +1,18 @@
+name: A rule doesn't hold
+description: The docs promise something that the code or a workflow doesn't do
+labels: ["bug"]
+body:
+  - type: textarea
+    id: rule
+    attributes:
+      label: The rule, and what happens instead
+      description: Quote the line from the docs. If it could expose a secret or skip an approval, report it privately from the Security tab instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Smallest code that shows it
+      render: text
+    validations:
+      required: true
