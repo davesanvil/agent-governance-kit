@@ -95,11 +95,17 @@ export function validateHandoff(h: Handoff): string[] {
   return errors;
 }
 
+// With the Unicode flag, a valid surrogate pair is one non-BMP code point.
+const loneSurrogate = /[\uD800-\uDFFF]/u;
+
 /** Digest of a set of files: path and content, sorted by path, length-prefixed so boundaries are unambiguous. */
 export function freeze(files: Readonly<Record<string, string | Uint8Array>>): Digest {
   const hash = createHash("sha256");
   for (const path of Object.keys(files).sort()) {
     const content = files[path] ?? "";
+    if (loneSurrogate.test(path) || (typeof content === "string" && loneSurrogate.test(content))) {
+      throw new TypeError("File names and text must be well-formed Unicode");
+    }
     const bytes = typeof content === "string" ? Buffer.from(content, "utf8") : content;
     const name = Buffer.from(path, "utf8");
     hash.update(`${name.length}:`).update(name).update(`${bytes.length}:`).update(bytes);
