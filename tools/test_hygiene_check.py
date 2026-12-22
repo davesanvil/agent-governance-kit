@@ -35,6 +35,13 @@ class TextRulesTest(unittest.TestCase):
         self.assertEqual(kinds(KEY_HEADER), {"private-key"})
         self.assertEqual(kinds("api_key = " + "abcdefghijklmnop1234"), {"secret"})
 
+    def test_prefixed_assignments_and_token_formats(self) -> None:
+        for key in ("DB_PASSWORD", "db-password", "aws_secret_access_key"):
+            self.assertEqual(kinds(key + "=" + "x" * 20), {"secret"})
+        for prefix in ("glpat-", "ghu_", "xoxe-"):
+            self.assertEqual(kinds(prefix + "x" * 24), {"token"})
+        self.assertEqual(kinds(".".join(("eyJexample", "payload", "signature"))), {"token"})
+
     def test_allows_documentation_values(self) -> None:
         clean = (
             "docs at https://example.com/a, mail dev@example.com, server 192.0.2.10, "

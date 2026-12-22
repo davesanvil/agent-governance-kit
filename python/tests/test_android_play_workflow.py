@@ -147,24 +147,35 @@ class AndroidPlayWorkflowTest(unittest.TestCase):
         self.assertIn("10#$VERSION_CODE_OFFSET", text)
         self.assertIn("userFraction:", text)
 
-        publish_env = extract_job_block(text, "publish", "publish_no_env")
-        publish_no_env = extract_job_block(text, "publish_no_env", None)
-
+        self.assertNotIn("publish_no_env", text)
+        publish_env = extract_job_block(text, "publish", None)
+        self.assertIn("needs: validate", publish_env)
         self.assertIn("environment: ${{ inputs.play_environment }}", publish_env)
-        self.assertNotIn("environment:", publish_no_env)
-        expected_group = "group: play-upload-${{ github.repository }}-${{ inputs.package_name }}"
-        self.assertIn(expected_group, publish_env)
-        self.assertIn(expected_group, publish_no_env)
+        self.assertIn("group: play-upload-${{ github.repository }}-${{ inputs.package_name }}", publish_env)
         self.assertNotIn("inputs.track", publish_env.split("\n    outputs:\n", 1)[0])
-        self.assertNotIn("inputs.track", publish_no_env.split("\n    outputs:\n", 1)[0])
         self.assertIn("cancel-in-progress: false", publish_env)
-        self.assertIn("cancel-in-progress: false", publish_no_env)
-        self.assertIn("github.event_name == 'workflow_dispatch'", publish_env)
-        self.assertIn("github.event_name == 'workflow_dispatch'", publish_no_env)
+        self.assertIn("github.event_name == 'workflow_dispatch' && inputs.upload_to_play && inputs.play_environment != ''", publish_env)
 
-        env_steps = publish_env.split("\n    steps:\n", 1)[1]
-        no_env_steps = publish_no_env.split("\n    steps:\n", 1)[1]
-        self.assertEqual(env_steps, no_env_steps)
+    def test_play_environment_guard(self) -> None:
+        validate = extract_job_block(WORKFLOW_PATH.read_text(encoding="utf-8"), "validate", "publish")
+        self.assertIn("UPLOAD_TO_PLAY: ${{ inputs.upload_to_play }}", validate)
+        self.assertIn("PLAY_ENVIRONMENT: ${{ inputs.play_environment }}", validate)
+        self.assertIn("APPROVED_ENVIRONMENT: ${{ vars.PLAY_UPLOAD_ENVIRONMENT }}", validate)
+        start = validate.index('          if [[ "$UPLOAD_TO_PLAY" == "true" ]]; then')
+        stop = validate.index("\n          fi\n", start)
+        guard = textwrap.dedent(validate[start:stop] + "\n          fi\n")
+        for upload, name, approved, expected in [
+            ("true", "", "", 1), ("true", "", "release", 1), ("true", " ", " ", 1),
+            ("true", "typo", "release", 1), ("true", "release", "release", 0),
+            ("false", "", "", 0),
+        ]:
+            with self.subTest(upload=upload, name=name, approved=approved):
+                result = subprocess.run(
+                    ["bash", "-eu", "-c", guard], capture_output=True, text=True,
+                    env={"EVENT_NAME": "workflow_dispatch", "UPLOAD_TO_PLAY": upload,
+                         "PLAY_ENVIRONMENT": name, "APPROVED_ENVIRONMENT": approved},
+                )
+                self.assertEqual(result.returncode, expected, result.stderr)
 
     def test_embedded_aab_manifest_version_code_inspector(self) -> None:
         script = extract_manifest_checker_script(WORKFLOW_PATH.read_text(encoding="utf-8"))

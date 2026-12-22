@@ -154,3 +154,11 @@ describe("gate: who may review what", () => {
     assert.throws(() => gate(base, 0), RangeError);
   });
 });
+
+it("accepts Unicode pairs and raw bytes, rejects ill-formed paths and text", () => {
+  assert.equal(freeze({ "📁": "🔑" }), freeze({ "📁": Buffer.from("🔑") }));
+  for (const invalid of ["\ud800", "\ud801", "\udfff"]) {
+    assert.throws(() => freeze({ [invalid]: "ok" }), TypeError);
+    assert.throws(() => freeze({ name: invalid }), TypeError);
+  }
+});

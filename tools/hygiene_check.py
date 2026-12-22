@@ -35,8 +35,14 @@ RULES: list[tuple[str, re.Pattern[str]]] = [
     ("url", re.compile(r"\b[a-z][a-z0-9+.-]*://\[?([^\s/:\]\"'<>)]+)", re.I)),
     ("home-path", re.compile(r"/home/[a-z_][\w-]*|/Users/[\w-]+|[A-Z]:\\Users\\[\w-]+")),
     ("private-key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
-    ("token", re.compile(r"\b(?:ghp|gho|ghs|github_pat)_\w{20,}|\bsk-[\w-]{20,}|\bxox[abp]-[\w-]{10,}|\bAKIA[0-9A-Z]{16}\b")),
-    ("secret", re.compile(r"\b(?:api[_-]?key|token|secret|passw(?:or)?d)\b\s*[:=]\s*['\"]?[\w\-./+]{12,}", re.I)),
+    ("token", re.compile(
+        r"(?<![a-zA-Z0-9])(?:(?:gh[pousr]|github_pat)_\w{20,}|(?:sk|glpat)-[\w-]{20,}"
+        r"|xox[abpe]-[\w-]{10,}|AKIA[0-9A-Z]{16}\b|eyJ[\w-]*\.[\w-]+\.[\w-]+)"
+    )),
+    ("secret", re.compile(
+        r"(?<![a-z0-9])(?:api[_-]?key|token|secret(?:[_-]access[_-]key)?|passw(?:or)?d)"
+        r"""\b["']?\s*[:=]\s*['"]?[\w\-./+]{12,}""", re.I
+    )),
 ]
 TRAILER = re.compile(r"^(?:co-authored-by|signed-off-by|generated[- ]with|on-behalf-of)\s*:", re.I | re.M)
 
